@@ -29,6 +29,9 @@ public class Main implements Callable<Integer> {
   @Option(names = { "-a", "--auth-mode" }, description = "Authentication mode used by the wifi (WPA, WEP or nopass)")
   private String authenticationMode = "WPA";
 
+  @Option(names = { "-n", "--no-transition" }, description = "WPA3-Personal transition mode (disables WPA2-Personal fallback)")
+  private boolean transitionDisable = false;
+
   @Parameters(index = "0", paramLabel = "OUTPUT-FILE", description = "Output file, currently only PNG is supported")
   private String outputFile;
 
@@ -50,6 +53,7 @@ public class Main implements Callable<Integer> {
       new WifiQrCodeGenerator()
         .withSsid(ssid)
         .withAuthenticationMode(authenticationMode)
+        .withTransitionDisableBits(transitionDisable)
         .withPassword(password)
         .toOutputFile(outputFile);
     if (verbose) {
