@@ -33,6 +33,7 @@ public class WifiQrCodeGenerator {
 
   private static final String QR_WIFI = "WIFI";
   private static final String QR_WIFI_AUTHENTICATION_TYP = "T";
+  private static final String QR_WIFI_TRANSITION_DISABLE = "R";
   private static final String QR_WIFI_SSID = "S";
   private static final String QR_WIFI_PASSWORD = "P";
 
@@ -42,6 +43,7 @@ public class WifiQrCodeGenerator {
   private String ssid;
   private String password;
   private AuthenticationMode authenticationMode;
+  private TransitionDisableBits transitionDisableBits;
   private File outputFile;
 
   public void generateQrCodePicture() throws WriterException, IOException {
@@ -56,6 +58,7 @@ public class WifiQrCodeGenerator {
   protected String getPaylodString() {
       return QR_WIFI + SEPARATOR_VALUE +
               QR_WIFI_AUTHENTICATION_TYP + SEPARATOR_VALUE + authenticationMode + SEPARATOR_FIELD +
+              QR_WIFI_TRANSITION_DISABLE + SEPARATOR_VALUE + transitionDisableBits.toHex() + SEPARATOR_FIELD +
               QR_WIFI_SSID + SEPARATOR_VALUE + ssid + SEPARATOR_FIELD +
               QR_WIFI_PASSWORD + SEPARATOR_VALUE + (StringUtils.isNotEmpty(password) ? password : "") + SEPARATOR_FIELD +
               // TODO: Hidden network config
@@ -81,6 +84,16 @@ public class WifiQrCodeGenerator {
     return this;
   }
 
+  public WifiQrCodeGenerator withTransitionDisableBits(boolean transitionDisable) {
+    this.transitionDisableBits = transitionDisable ? TransitionDisableBits.WPA3_PERSONAL_ONLY : TransitionDisableBits.NONE;
+    return this;
+  }
+
+  public WifiQrCodeGenerator withTransitionDisableBits(TransitionDisableBits bits) {
+    this.transitionDisableBits = bits;
+    return this;
+  }
+
   public WifiQrCodeGenerator toOutputFile(String outputFileName) {
     this.outputFile = new File(outputFileName);
     return this;
@@ -92,6 +105,7 @@ public class WifiQrCodeGenerator {
         .append("ssid", ssid)
         .append("password", password)
         .append("authenticationMode", authenticationMode)
+        .append("transitionDisableBits", transitionDisableBits)
         .append("outputFile", outputFile)
         .toString();
   }
